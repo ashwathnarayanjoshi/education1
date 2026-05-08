@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anantrao Education - Math App</title>
+    <style>
+        /* =========================================
+           1. GLOBAL BACKGROUND & LAYOUT
+           ========================================= */
+        body {
+            background-color: #6a11cb;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.15' font-family='Arial' font-size='28' font-weight='bold'%3E%3Ctext x='15' y='35'%3E%2B%3C/text%3E%3Ctext x='75' y='25'%3E-%3C/text%3E%3Ctext x='45' y='65'%3E×%3C/text%3E%3Ctext x='95' y='75'%3E÷%3C/text%3E%3Ctext x='25' y='105'%3E=%3C/text%3E%3Ctext x='85' y='115'%3E%25%3C/text%3E%3Ctext x='55' y='110'%3Eπ%3C/text%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+        }
+
+        .main-heading {
+            color: white;
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+            letter-spacing: 1px;
+            z-index: 10;
+        }
+
+        /* =========================================
+           2. PORTAL (LOGIN & CHAPTERS) STYLES
+           ========================================= */
+        .portal-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 400px; 
+            text-align: center;
+            position: relative; 
+            z-index: 10;
+        }
+
+        .logo-text {
+            color: #6a11cb;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #555; }
+        .input-group input {
+            width: 100%; padding: 12px; border: 2px solid #ddd;
+            border-radius: 8px; font-size: 16px; box-sizing: border-box;
+        }
+        .input-group input:focus { border-color: #2196f3; outline: none; }
+
+        .error-message { color: #f44336; font-weight: bold; margin-bottom: 15px; display: none; }
+
+        .btn-portal {
+            width: 100%; padding: 15px; font-size: 18px; font-weight: bold;
+            color: white; border: none; border-radius: 8px; cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-login { background-color: #2196f3; }
+        .btn-login:hover { background-color: #1e88e5; }
+        .btn-start { background-color: #4caf50; margin-top: 20px; }
+        .btn-start:hover { background-color: #388e3c; }
+
+        #welcomeScreen, #chaptersScreen { display: none; }
+
+        .welcome-text { font-size: 28px; color: #ff9800; font-weight: bold; margin-bottom: 10px; }
+
+        .chapters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .chapter-box {
+            background: #e0f7fa; border: 3px solid #00bcd4; padding: 20px 10px;
+            border-radius: 10px; font-weight: bold; color: #333; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .chapter-box:hover { background: #b2ebf2; transform: translateY(-5px); }
+        .chapter-locked { background: #f1f3f5; border-color: #ced4da; color: #adb5bd; cursor: not-allowed; }
+        .chapter-locked:hover { transform: none; background: #f1f3f5; }
+
+
+        /* =========================================
+           3. GAME QUIZ BOX STYLES
+           ========================================= */
+        .quiz-container {
+            background: white; padding: 30px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 450px; 
+            position: relative; z-index: 10;
+        }
+
+        .turn-indicator {
+            text-align: center; font-size: 20px; font-weight: bold; color: white;
+            padding: 8px 20px; border-radius: 20px; display: inline-block;
+            margin-bottom: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: relative; left: 50%; transform: translateX(-50%);
+        }
+
+        .question-box {
+            font-size: 20px; font-weight: bold; color: #333; margin-bottom: 20px;
+            padding: 20px; background: #e0f7fa; border-radius: 10px; border: 3px solid #00bcd4;
+        }
+
+        .option {
+            display: block; width: 100%; padding: 15px; margin: 10px 0;
+            font-size: 18px; font-weight: bold; border: 2px solid #ddd;
+            border-radius: 8px; background: #f8f9fa; color: #555;
+            cursor: pointer; transition: 0.2s; text-align: left;
+        }
+        .option:hover:not(:disabled) { background: #e2e6ea; border-color: #ccc; }
+        .correct { background-color: #4caf50 !important; color: white !important; border-color: #388e3c !important; }
+        .incorrect { background-color: #f44336 !important; color: white !important; border-color: #d32f2f !important; }
+        sup { font-size: 12px; line-height: 0; vertical-align: super; }
+
+        .controls { display: flex; justify-content: space-between; margin-top: 20px; gap: 8px; }
+        .control-btn {
+            flex: 1; padding: 12px 5px; font-size: 15px; font-weight: bold;
+            color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s; text-align: center;
+        }
+        .back-btn { background-color: #6c757d; } 
+        .reset-btn { background-color: #ff9800; } 
+        .next-btn { background-color: #2196f3; } 
+        .finish-btn { background-color: #e91e63; } 
+        .control-btn:disabled { background-color: #ccc; cursor: not-allowed; opacity: 0.7; }
+
+        .results-text { font-size: 32px; margin-bottom: 15px; color: #6a11cb; font-weight: bold;}
+        .results-score { font-size: 28px; margin-bottom: 10px; }
+        .winner-text { font-size: 36px; color: #4caf50; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); margin: 20px 0; }
+
+        /* =========================================
+           4. TEAM PANELS & RESTART STYLES
+           ========================================= */
+        .team-panel {
+            position: absolute; top: 50%; transform: translateY(-50%); display: flex;
+            flex-direction: column; align-items: center; font-family: 'Comic Sans MS', sans-serif; 
+            z-index: 5; background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px 35px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+        .team-title { font-size: 40px; font-weight: bold; margin-bottom: 5px; }
+        .team-points-label { font-size: 24px; margin-bottom: 15px; }
+        .score-circle {
+            width: 120px; height: 120px; border: 6px solid; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 55px; font-weight: bold; margin-bottom: 20px; background: white;
+        }
+        .team-btn-container { display: flex; gap: 15px; }
+        .team-score-btn {
+            width: 55px; height: 55px; border-radius: 10px; border: none;
+            font-size: 40px; font-weight: bold; color: white; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center;
+        }
+        .team-score-btn:active { transform: scale(0.9); }
+
+        .team-left { left: 5%; border: 6px solid #ff5252; } 
+        .team-left .team-title, .team-left .team-points-label, .team-left .score-circle { color: #ff5252; }
+        .team-left .score-circle { border-color: #ff5252; }
+        .team-left .team-score-btn { background-color: #ff5252; }
+
+        /* CHANGED TEAM B TO YELLOW AS REQUESTED PREVIOUSLY */
+        .team-right { right: 5%; border: 6px solid #ffeb3b; } 
+        .team-right .team-title, .team-right .team-points-label, .team-right .score-circle { color: #ffca28; /* Slightly darker text so it reads easily on white */ }
+        .team-right .score-circle { border-color: #ffeb3b; }
+        .team-right .team-score-btn { background-color: #ffca28; }
+
+        .restart-bottom-right {
+            position: fixed; bottom: 20px; right: 20px; background-color: #333; color: white;
+            border: 2px solid white; border-radius: 8px; padding: 12px 24px;
+            font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); z-index: 100; 
+        }
+        .restart-bottom-right:hover { background-color: #555; transform: scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <h1 class="main-heading">Anantrao Education</h1>
+
+    <div id="portalSection" class="portal-container">
+        
+        <div id="loginScreen">
+            <div class="logo-text">Student Login</div>
+            <div class="error-message" id="errorMsg">Incorrect Mobile or Password!</div>
+
+            <div class="input-group">
+                <label>Mobile Number</label>
+                <input type="text" id="mobileInput" placeholder="Enter 10-digit number">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="passwordInput" placeholder="Enter password">
+            </div>
+
+            <button class="btn-portal btn-login" onclick="checkLogin()">Login</button>
+<p style="font-size: 12px; color: #888; margin-top: 15px;">
+    <strong>(Sharing login credentials without permission <br> will result in legal action.)</strong>
+</p>        </div>
+
+        <div id="welcomeScreen">
+            <div class="welcome-text">Welcome to</div>
+            <div class="logo-text">Anantrao Education!</div>
+            <button class="btn-portal btn-start" onclick="showChapters()">Start</button>
+        </div>
+
+        <div id="chaptersScreen">
+            <div class="logo-text">Select Chapter</div>
+            <div class="chapters-grid">
+                <div class="chapter-box" onclick="startGame()">Ch 1: Prime Factors & Roots</div>
+                
+                <div class="chapter-box chapter-locked" onclick="alert('Locked!')">Ch 2: Algebra (Locked)</div>
+                <div class="chapter-box chapter-locked" onclick="alert('Locked!')">Ch 3: Geometry (Locked)</div>
+                <div class="chapter-box chapter-locked" onclick="alert('Locked!')">Ch 4: Fractions (Locked)</div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="gameSection" style="display: none;">
+        
+        <div class="team-panel team-left">
+            <div class="team-title">Team A</div>
+            <div class="team-points-label">Points</div>
+            <div class="score-circle" id="teamAScoreDisplay">0</div>
+            <div class="team-btn-container">
+                <button class="team-score-btn" onclick="updateTeamScore('A', 5)">+</button>
+                <button class="team-score-btn" onclick="updateTeamScore('A', -5)">−</button>
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <div id="turnIndicator" class="turn-indicator"></div>
+            <div class="question-box" id="questionText">Loading question...</div>
+            <div class="options-container" id="optionsContainer"></div>
+
+            <div class="controls" id="controlsContainer">
+                <button class="control-btn back-btn" id="backBtn" onclick="goBack()">Back</button>
+                <button class="control-btn reset-btn" id="resetBtn" onclick="resetQuestion()">Reset</button>
+                <button class="control-btn next-btn" id="nextBtn" onclick="goNext()">Next</button>
+                <button class="control-btn finish-btn" id="finishBtn" onclick="finishQuiz()">Finish</button>
+            </div>
+        </div>
+
+        <div class="team-panel team-right">
+            <div class="team-title">Team B</div>
+            <div class="team-points-label">Points</div>
+            <div class="score-circle" id="teamBScoreDisplay">0</div>
+            <div class="team-btn-container">
+                <button class="team-score-btn" onclick="updateTeamScore('B', 5)">+</button>
+                <button class="team-score-btn" onclick="updateTeamScore('B', -5)">−</button>
+            </div>
+        </div>
+
+        <button class="restart-bottom-right" onclick="restartEntireQuiz()">Restart</button>
+    </div>
+
+
+    <script>
+        // --- PORTAL LOGIC ---
+        // Set the specific credentials that are allowed to login here
+        const CORRECT_MOBILE = "8088666694";
+        const CORRECT_PASS = "math123";
+
+        function checkLogin() {
+            if (document.getElementById('mobileInput').value === CORRECT_MOBILE && 
+                document.getElementById('passwordInput').value === CORRECT_PASS) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('welcomeScreen').style.display = 'block';
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        function showChapters() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('chaptersScreen').style.display = 'block';
+        }
+
+        function startGame() {
+            // Hide the portal completely
+            document.getElementById('portalSection').style.display = 'none';
+            // Reveal the game elements
+            document.getElementById('gameSection').style.display = 'block';
+            // Ensure the quiz starts fresh at Q1
+            restartEntireQuiz();
+        }
+
+
+        // --- QUIZ DATA ---
+        const quizData = [
+            { question: "Q1. The prime factorisation of the number 156 is:", options: ["A) 2 × 3 × 13", "B) 2<sup>2</sup> × 3 × 13", "C) 2<sup>2</sup> × 3<sup>2</sup> × 13", "D) 2 × 3<sup>2</sup> × 13"], correctIndex: 1 },
+            { question: "Q2. What is the square root of 144?", options: ["A) 10", "B) 11", "C) 12", "D) 14"], correctIndex: 2 },
+            { question: "Q3. What is 5<sup>3</sup>?", options: ["A) 15", "B) 25", "C) 125", "D) 150"], correctIndex: 2 },
+            { question: "Q4. What is 9 × 8?", options: ["A) 64", "B) 72", "C) 81", "D) 84"], correctIndex: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userChoices = new Array(quizData.length).fill(null);
+        let teamAScore = 0;
+        let teamBScore = 0;
+
+        // --- RENDER FUNCTION ---
+        function renderQuiz() {
+            const data = quizData[currentQuestionIndex];
+            
+            const currentTeam = (currentQuestionIndex % 2 === 0) ? 'A' : 'B';
+            const turnIndicator = document.getElementById('turnIndicator');
+            turnIndicator.innerText = `Current Turn: Team ${currentTeam}`;
+            turnIndicator.style.backgroundColor = (currentTeam === 'A') ? '#ff5252' : '#ffca28';
+            turnIndicator.style.display = 'inline-block';
+
+            document.getElementById('questionText').innerHTML = data.question;
+            document.getElementById('questionText').style.textAlign = 'left';
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = ''; 
+            data.options.forEach((optionHtml, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerHTML = optionHtml;
+                btn.onclick = () => selectAnswer(index);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('backBtn').disabled = (currentQuestionIndex === 0);
+            document.getElementById('nextBtn').disabled = (currentQuestionIndex === quizData.length - 1);
+
+            applyColors();
+        }
+
+        // --- ANSWERING LOGIC ---
+        function selectAnswer(selectedIndex) {
+            if (userChoices[currentQuestionIndex] !== null) return; 
+
+            userChoices[currentQuestionIndex] = selectedIndex;
+            
+            if (selectedIndex === quizData[currentQuestionIndex].correctIndex) {
+                const currentTeam = (currentQuestionIndex % 2 === 0) ? 'A' : 'B';
+                updateTeamScore(currentTeam, 5);
+            }
+            renderQuiz(); 
+        }
+
+        function applyColors() {
+            const choice = userChoices[currentQuestionIndex];
+            if (choice === null) return; 
+
+            const buttons = document.querySelectorAll('.option');
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                btn.style.cursor = 'not-allowed';
+                if (index === quizData[currentQuestionIndex].correctIndex) btn.classList.add('correct');
+                else if (index === choice) btn.classList.add('incorrect');
+            });
+        }
+
+        // --- NAVIGATION ---
+        function goBack() { if (currentQuestionIndex > 0) { currentQuestionIndex--; renderQuiz(); } }
+        function goNext() { if (currentQuestionIndex < quizData.length - 1) { currentQuestionIndex++; renderQuiz(); } }
+
+        function resetQuestion() {
+            const choice = userChoices[currentQuestionIndex];
+            if (choice !== null) {
+                if (choice === quizData[currentQuestionIndex].correctIndex) {
+                    const currentTeam = (currentQuestionIndex % 2 === 0) ? 'A' : 'B';
+                    updateTeamScore(currentTeam, -5);
+                }
+                userChoices[currentQuestionIndex] = null;
+                renderQuiz(); 
+            }
+        }
+
+        // --- RESULTS SCREEN ---
+        function finishQuiz() {
+            document.getElementById('optionsContainer').style.display = 'none';
+            document.getElementById('controlsContainer').style.display = 'none';
+            document.getElementById('turnIndicator').style.display = 'none';
+
+            let winnerText = "";
+            if (teamAScore > teamBScore) winnerText = "🏆 Team A Wins! 🏆";
+            else if (teamBScore > teamAScore) winnerText = "🏆 Team B Wins! 🏆";
+            else winnerText = "🤝 It's a Tie! 🤝";
+
+            document.getElementById('questionText').style.textAlign = 'center';
+            document.getElementById('questionText').innerHTML = `
+                <div class="results-text">Quiz Finished!</div>
+                <div class="results-score" style="color: #ff5252;">Team A Final Score: <b>${teamAScore}</b></div>
+                <div class="results-score" style="color: #ffca28;">Team B Final Score: <b>${teamBScore}</b></div>
+                <div class="winner-text">${winnerText}</div>
+            `;
+        }
+
+        // --- RESTART ENTIRE QUIZ ---
+        function restartEntireQuiz() {
+            currentQuestionIndex = 0;
+            userChoices = new Array(quizData.length).fill(null);
+            teamAScore = 0;
+            teamBScore = 0;
+            document.getElementById('teamAScoreDisplay').innerText = '0';
+            document.getElementById('teamBScoreDisplay').innerText = '0';
+            
+            document.getElementById('optionsContainer').style.display = 'block';
+            document.getElementById('controlsContainer').style.display = 'flex';
+            document.getElementById('turnIndicator').style.display = 'inline-block';
+            
+            renderQuiz();
+        }
+
+        function updateTeamScore(team, points) {
+            if (team === 'A') {
+                teamAScore += points;
+                if (teamAScore < 0) teamAScore = 0; 
+                document.getElementById('teamAScoreDisplay').innerText = teamAScore;
+            } else if (team === 'B') {
+                teamBScore += points;
+                if (teamBScore < 0) teamBScore = 0;
+                document.getElementById('teamBScoreDisplay').innerText = teamBScore;
+            }
+        }
+
+    </script>
+</body>
+</html>
